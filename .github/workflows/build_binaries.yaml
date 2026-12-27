@@ -1,25 +1,49 @@
-name: Build QMK firmware (QMK Userspace)
+name: Build Cheapino v2 (QMK)
 
 on:
   push:
     branches:
-      - main # ветка для сборки
-      # - master
-  workflow_dispatch: # Позволяет запускать сборку вручную кнопкой во вкладке Actions
-
-permissions:
-  contents: write
+      - main
+  workflow_dispatch:
 
 jobs:
-  build:
-    name: 'QMK Userspace Build'
-    uses: qmk/.github/.github/workflows/qmk_userspace_build.yml@main
-    with:
-      qmk_repo: qmk/qmk_firmware
-      qmk_ref: master
+  build-qmk:
+    name: Compile QMK Firmware
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/qmk/qmk_cli:latest
 
-  publish:
-    name: 'QMK Userspace Publish'
-    uses: qmk/.github/.github/workflows/qmk_userspace_publish.yml@main
-    if: always() && !cancelled()
-    needs: build
+    env:
+      KEYBOARD: cheapino
+      KEYMAP: vial # Имя вашей папки в keyboards/cheapino/keymaps/
+
+    steps:
+      - name: Checkout user files (main branch)
+        uses: actions/checkout@v4
+        with:
+          path: user_repo
+
+      - name: Checkout tompi/qmk_firmware (cheapinov2)
+        uses: actions/checkout@v4
+        with:
+          repository: tompi/qmk_firmware
+          ref: cheapinov2
+          submodules: recursive
+          path: qmk_firmware
+
+      - name: Copy custom keymap into qmk_firmware
+        run: |
+          mkdir -p qmk_firmware/keyboards/${{ env.KEYBOARD }}/keymaps
+          cp -r user_repo/keyboards/${{ env.KEYBOARD }}/keymaps/${{ env.KEYMAP }} qmk_firmware/keyboards/${{ env.KEYBOARD }}/keymaps/
+
+      - name: Compile firmware
+        working-directory: qmk_firmware
+        run: |
+          qmk compile -kb ${{ env.KEYBOARD }} -km ${{ env.KEYMAP }}
+
+      - name: Upload .uf2 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cheapino-v2-qmk-firmware
+          path: qmk_firmware/*.uf2
+          if-no-files-found: error
