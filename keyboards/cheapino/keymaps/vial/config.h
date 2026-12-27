@@ -11,6 +11,7 @@
 
 
 // Тайминги для комфортных Home Row Mods без ложных срабатываний при быстрой печати
+#undef TAPPING_TERM
 #define TAPPING_TERM 200
 #define QUICK_TAP_TERM 120
 #define PERMISSIVE_HOLD
