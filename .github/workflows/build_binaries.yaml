@@ -3,8 +3,8 @@ name: Build QMK firmware (QMK Userspace)
 on:
   push:
     branches:
-      # - main # ветка для сборки
-      - master
+      - main # ветка для сборки
+      # - master
   workflow_dispatch: # Позволяет запускать сборку вручную кнопкой во вкладке Actions
 
 permissions:
