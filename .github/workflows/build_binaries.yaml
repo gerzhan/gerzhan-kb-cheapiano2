@@ -31,10 +31,11 @@ jobs:
           submodules: recursive
           path: qmk_firmware
 
-      - name: Copy custom keymap into qmk_firmware
+      - name: Copy custom keymap into qmk_firmware and patch debounce_init
         run: |
           mkdir -p qmk_firmware/keyboards/${{ env.KEYBOARD }}/keymaps
           cp -r user_repo/keyboards/${{ env.KEYBOARD }}/keymaps/${{ env.KEYMAP }} qmk_firmware/keyboards/${{ env.KEYBOARD }}/keymaps/
+          sed -i 's/debounce_init(MATRIX_ROWS);/debounce_init();/g' qmk_firmware/keyboards/${{ env.KEYBOARD }}/matrix.c
 
       - name: Compile firmware
         working-directory: qmk_firmware
